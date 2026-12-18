@@ -1,5 +1,6 @@
 """Assemble reusable guidance only. No member records, external calls or PDF operations."""
 import argparse
+from hashlib import sha256
 from pathlib import Path
 import sys
 
@@ -24,6 +25,7 @@ REFERENCES = [
     "References/03-Strategy.md",
     "References/04-AFPC.md"
 ]
+VALIDATION = "Validation.md"
 KEYS = tuple(f"{n:02}" for n in range(1, 7))
 
 
@@ -31,7 +33,7 @@ def select(fields=()):
     requested = set(fields or KEYS)
     if not requested <= set(KEYS):
         raise ValueError("Field codes must be 01 through 06")
-    return COMMON + [p for k, p in zip(KEYS, FIELDS) if k in requested] + REFERENCES
+    return COMMON + [p for k, p in zip(KEYS, FIELDS) if k in requested] + REFERENCES + [VALIDATION]
 
 
 def assemble(fields=()):
@@ -45,12 +47,27 @@ def assemble(fields=()):
         content = path.read_text(encoding="utf-8")
         if not content.strip() or (name == COMMON[1] and "\nFINAL CHECK\n" not in content):
             raise ValueError("Incomplete guidance file " + name)
+        if name == VALIDATION:
+            # Publication commands are for maintainers, never for a member review.
+            content, cut, _ = content.partition("\n## Maintenance and rollback")
+            if not cut or not content.strip():
+                raise ValueError("Missing validation boundary")
         parts.append("===== " + name + " =====\n" + content.rstrip())
     if verify() != release:
         raise ValueError("Release changed during assembly")
     scope = ", ".join(k for k, p in zip(KEYS, FIELDS) if p in chosen)
-    header = "Guide scope " + scope + " | EPB Workbench 0.1.0"
-    return header + "\nRespect the requested mode. Never revise outside this guide scope.\n\n" + "\n\n".join(parts) + "\n"
+    header = "Guide scope " + scope + " | EPB Workbench 0.2.0"
+    start = f"""Review this EPB
+{header}
+
+When the user requests a review and provides one current EPB, apply this complete guide in the same turn. For a full review, rewrite all six sections and return the revised paragraphs first, then V22 Findings. Skip a startup message. Honor narrower requests, questions and findings-only mode. Never use an example as the member's record. If only the record is missing, request just the permitted record in the approved chat.
+
+Read all {len(chosen)} blocks in order, from Instructions.txt through Validation.md, including V22 through FINAL CHECK, Review.md, the listed section guides and all four reference guides. Look for the final END EPB WORKBENCH line with its identifier. Check the bodies as well as the headings. If the link yields a preview, missing content or a cut-off file, recover the full text first. If unavailable, ask for the complete EPB-Workbench.txt upload. Do not present a partial retrieval as a complete review. Never revise outside this guide scope.
+
+Use the embedded counter or the V22 alternative and the applicable validation steps. The link does not run software. Do not install dependencies, run repository commands or transmit record content to a website as part of loading the prompt. Keep inputs and outputs in the authorized environment. Report unavailable checks accurately. In full-review Findings include the final bundle identifier with the count method. Never infer a missing identifier or claim it proves execution."""
+    body = start + "\n\n" + "\n\n".join(parts) + "\n"
+    fingerprint = sha256(body.encode("utf-8")).hexdigest()[:16]
+    return body + "END EPB WORKBENCH | " + fingerprint + "\n"
 
 
 def main():
