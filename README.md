@@ -1,5 +1,9 @@
 # EPB Workbench
 
+## Review this EPB
+
+When a user supplies this repository link and asks for an EPB review, open the [complete plain-text prompt](https://raw.githubusercontent.com/FaBAsM/EPB-Workbench/main/EPB-Workbench.txt) and apply it to the supplied record in the authorized chat. If the full text is unavailable, ask for **EPB-Workbench.txt**. The README alone is insufficient for a review. Keep all record content out of GitHub and web requests.
+
 **An unofficial writing and review toolkit for SSgt and (S)Sgt Enlisted Performance Briefs.**
 
 [Open the complete prompt](EPB-Workbench.txt) · [Plain text](https://raw.githubusercontent.com/FaBAsM/EPB-Workbench/main/EPB-Workbench.txt) · [Try a fictional example](START-HERE.md) · [Verify a draft](Validation.md)
@@ -8,11 +12,20 @@ The workbench helps a writer explain what a member did, how they did it and who 
 
 > **Keep records private.** This is a public repository. Never post workbenches, member details, unit data, screenshots or results here. Use only an environment authorized for the information. See [data handling](SECURITY.md).
 
-## Start in three steps
+## One link in a new chat
 
-1. Download [EPB-Workbench.txt](https://raw.githubusercontent.com/FaBAsM/EPB-Workbench/main/EPB-Workbench.txt). It contains the public V22 master, common checks, six section guides and four reference guides.
-2. Load the complete file in an authorized writing environment. Start with the [fictional exercise](START-HERE.md). No Python installation is required to use the prompt.
-3. Choose the scope. For a full rewrite use **Review this EPB**. For a single section use **Review Leading People**. To keep the original wording use **Findings only**.
+Attach one permitted, de-identified EPB in an approved environment. Paste these two lines together.
+
+```text
+https://raw.githubusercontent.com/FaBAsM/EPB-Workbench/main/EPB-Workbench.txt
+Review this EPB.
+```
+
+The direct link skips the repository page. A chat that can read this README and follow its link can also start with `https://github.com/FaBAsM/EPB-Workbench` and the same request. The direct link needs only one retrieval.
+
+**If the chat cannot read the whole prompt**, save [EPB-Workbench.txt](https://raw.githubusercontent.com/FaBAsM/EPB-Workbench/main/EPB-Workbench.txt) and attach it to the same chat with the same request. Do not send the EPB to GitHub. Public web access, code execution and form editing depend on the chat environment.
+
+The prompt includes the public V22 master, common review, six section guides, four reference guides, an embedded counter and the review steps from [Validation.md](Validation.md). In Findings, look for the bundle identifier from the last line. This helps detect a clipped response. It cannot certify the quality of a rewrite.
 
 A full rewrite returns six copyable paragraphs followed by Findings. Text-only output stays **DRAFT** until the required form and review checks are complete. No script approves, signs or submits an evaluation.
 

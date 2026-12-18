@@ -1,6 +1,7 @@
 """Offline checks with synthetic data only."""
 from pathlib import Path
 import re
+from hashlib import sha256
 import sys
 import unittest
 
@@ -19,18 +20,48 @@ class Guidance(unittest.TestCase):
 
     def test_full_order(self):
         names = re.findall(r"^===== (.+) =====$", a.assemble(), re.M)
-        self.assertEqual(names, a.COMMON + a.FIELDS + a.REFERENCES)
-        self.assertEqual(len(names), 13)
+        self.assertEqual(names, a.COMMON + a.FIELDS + a.REFERENCES + [a.VALIDATION])
+        self.assertEqual(len(names[:-1]), 13)
+        self.assertEqual(names[-1], "Validation.md")
+
+    def test_direct_route(self):
+        url = "https://raw.githubusercontent.com/FaBAsM/EPB-Workbench/main/EPB-Workbench.txt"
+        for path in ("README.md", "START-HERE.md"):
+            self.assertIn(url + "\nReview this EPB.", read(path))
+        bundle = read("EPB-Workbench.txt")
+        self.assertTrue(bundle.startswith("Review this EPB\n"))
+        self.assertIn("Read all 14 blocks in order", bundle)
+        self.assertIn("ask for the complete EPB-Workbench.txt upload", bundle)
+        self.assertIn("Honor narrower requests", bundle)
+
+    def test_bundle_identity(self):
+        def intact(text):
+            body, marker, token = text.rpartition("END EPB WORKBENCH | ")
+            return bool(marker) and token == sha256(body.encode()).hexdigest()[:16] + "\n"
+
+        for fields in ([], ["03"], ["01", "06"]):
+            guide = a.assemble(fields)
+            self.assertTrue(intact(guide))
+            self.assertFalse(intact(guide[:-40]))
+            self.assertFalse(intact(guide.replace("FINAL CHECK", "", 1)))
+            self.assertFalse(intact(guide.replace(read(a.REFERENCES[0]).strip(), "", 1)))
+
+    def test_validation_is_for_review(self):
+        guide = a.assemble()
+        self.assertIn(read(a.VALIDATION).split("\n## Maintenance and rollback")[0].strip(), guide)
+        self.assertNotIn("## Maintenance and rollback", guide)
+        self.assertNotIn("Tools/verify.py --record", guide)
+        self.assertIn("Read all 9 blocks in order", a.assemble(["03"]))
 
     def test_single_routes(self):
         for i, key in enumerate(a.KEYS):
             with self.subTest(field=key):
-                self.assertEqual(a.select([key]), a.COMMON + [a.FIELDS[i]] + a.REFERENCES)
+                self.assertEqual(a.select([key]), a.COMMON + [a.FIELDS[i]] + a.REFERENCES + [a.VALIDATION])
                 self.assertEqual(a.assemble([key]).count("## Fictional example"), 1)
 
     def test_mixed_routes(self):
         self.assertEqual(a.select(["06", "02", "02"])[3:5], [a.FIELDS[1], a.FIELDS[5]])
-        self.assertEqual(len(a.select(["06", "02", "02"])), 9)
+        self.assertEqual(len(a.select(["06", "02", "02"])), 10)
 
     def test_reject_invalid(self):
         with self.assertRaises(ValueError):

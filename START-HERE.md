@@ -1,8 +1,28 @@
-# Try a section review
+# Start a review from a link
+
+Attach one permitted record privately in an approved chat and paste the following together.
+
+```text
+https://raw.githubusercontent.com/FaBAsM/EPB-Workbench/main/EPB-Workbench.txt
+Review this EPB.
+```
+
+For the shorter repository link, try the following when the chat can follow links from a README.
+
+```text
+https://github.com/FaBAsM/EPB-Workbench
+Review this EPB.
+```
+
+Look for the six revised paragraphs followed by Findings with the bundle identifier and the checks actually performed. If the response only explains the repository, asks you to activate it or cannot read all the instructions, attach the [plain-text prompt](https://raw.githubusercontent.com/FaBAsM/EPB-Workbench/main/EPB-Workbench.txt) to the same chat and repeat the request. Use the text in full. Search excerpts may skip rules, and a cached copy can be older than the current release.
+
+For a retrieval test without a record, supply the link and ask “Which guides are present? Quote the final bundle line.” Compare the reply with the end of the file. This tests access to the final line only.
+
+## Try a section review
 
 Load [EPB-Workbench.txt](EPB-Workbench.txt) in your approved writing environment. Use the following fictional exercise to check the workflow before working with any real material.
 
-## Try this request
+### Try this request
 
 ```text
 Review Leading People only. Use the supplied fictional text as the entire record.
@@ -15,7 +35,7 @@ The trainer created a checklist for the calls and observed each trainee.
 All 3 qualified without assistance and the team reopened the afternoon desk.
 ```
 
-## What to look for
+### What to look for
 
 - The trainer created the checklist and observed the practice calls. Each trainee earned the qualification. The team reopened the desk.
 - The revision should repair the ambiguous subject in “They qualified” and remove the repeated qualification claim.
